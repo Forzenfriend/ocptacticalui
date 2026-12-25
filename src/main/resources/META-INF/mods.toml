@@ -1,0 +1,22 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="GPL-3.0-only"
+[[mods]]
+modId="ocptacticalui"
+version="2.0.1"
+displayName="一方战术UI"
+displayTest="IGNORE_ALL_VERSION"
+authors="AutoMods"
+description='''F9 切换战术界面，管理员按反斜杠打开配置。移植自 Battle Mode HUD 1.1.3，支持常驻九格快捷栏、语音状态及服务器指令。'''
+[[dependencies.ocptacticalui]]
+modId="forge"
+mandatory=true
+versionRange="[47.4.0,48)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.ocptacticalui]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1]"
+ordering="NONE"
+side="BOTH"

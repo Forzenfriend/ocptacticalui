@@ -1,0 +1,39 @@
+import java.security.MessageDigest
+plugins { id 'java'; id 'net.minecraftforge.gradle' version '6.0.54' }
+version = '2.0.1'
+group = 'cn.automods.ocptacticalui'
+base { archivesName = 'ocptacticalui' }
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+minecraft { mappings channel: 'official', version: '1.20.1' }
+dependencies { minecraft 'net.minecraftforge:forge:1.20.1-47.4.0' }
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+jar {
+    manifest { attributes 'MixinConfigs': 'ocptacticalui.mixins.json' }
+    finalizedBy('reobfJar')
+}
+tasks.register('hudCheck', JavaExec) {
+    dependsOn testClasses
+    mainClass = project.group.toString()+'.HudCheck'
+    classpath = sourceSets.test.runtimeClasspath
+    systemProperty 'java.awt.headless','true'
+    systemProperty 'file.encoding','UTF-8'
+    workingDir = layout.buildDirectory.get().asFile
+}
+check.dependsOn hudCheck
+
+// Check the resource bytes shipped with the original distribution.
+tasks.register('verifyHudAssets') {
+    inputs.file('asset-sha256.txt')
+    inputs.dir('src/main/resources/assets/gwo_craftingdead_hud')
+    doLast {
+        def entries = file('asset-sha256.txt').readLines('UTF-8')
+        entries.each { line ->
+            def parts = line.split('  ',2)
+            def bytes = file('src/main/resources/'+parts[1]).bytes
+            def sha = MessageDigest.getInstance('SHA-256').digest(bytes).encodeHex().toString()
+            if (sha != parts[0]) throw new GradleException("HUD asset mismatch: "+parts[1])
+        }
+        logger.lifecycle("Verified "+entries.size()+" Battle Mode HUD assets")
+    }
+}
+check.dependsOn verifyHudAssets

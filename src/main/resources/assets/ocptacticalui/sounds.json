@@ -1,0 +1,18 @@
+{
+  "mode.enter": {
+    "sounds": [
+      {
+        "name": "ocptacticalui:enter",
+        "preload": true
+      }
+    ]
+  },
+  "mode.leave": {
+    "sounds": [
+      {
+        "name": "ocptacticalui:leave",
+        "preload": true
+      }
+    ]
+  }
+}

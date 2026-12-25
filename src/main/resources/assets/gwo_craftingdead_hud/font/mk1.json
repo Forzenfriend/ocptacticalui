@@ -1,0 +1,11 @@
+{
+  "providers": [
+    {"type":"space", "advances":{" ":5}},
+    {
+      "type":"bitmap", "file":"gwo_craftingdead_hud:gui/mk1/type.png",
+      "height":16, "ascent":11,
+      "chars":["0123456789ABCDEF", "GHIJKLMNOPQRSTUV", "WXYZ/-+%:.,()[]!"]
+    },
+    {"type":"reference", "id":"minecraft:default"}
+  ]
+}

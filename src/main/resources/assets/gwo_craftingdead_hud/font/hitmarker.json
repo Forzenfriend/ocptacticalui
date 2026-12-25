@@ -1,0 +1,6 @@
+{
+  "providers": [
+    {"type":"ttf", "file":"gwo_craftingdead_hud:hitmarker.ttf", "size":10, "oversample":5, "shift":[0,0]},
+    {"type":"reference", "id":"minecraft:default"}
+  ]
+}
