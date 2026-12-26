@@ -65,6 +65,7 @@ final class CoreSettings {
         DPS(Group.DAMAGE, "顶部显示 DPS", false),
         DAMAGE_SWAY(Group.DAMAGE, "视角晃动", true),
         DAMAGE_TIME(Group.DAMAGE, "持续时间", 1, 100, 50),
+        DAMAGE_RED_AT(Group.DAMAGE, "满红伤害", 1, 100000, 1000),
         DAMAGE_SCALE(Group.DAMAGE, "缩放", 50, 200, 100),
         DAMAGE_X(Group.DAMAGE, "水平"),
         DAMAGE_Y(Group.DAMAGE, "垂直"),
@@ -119,7 +120,29 @@ final class CoreSettings {
             }
         }
 
+        // Reserve half the slider for the common 1..1000 range and a quarter per larger decade.
+        double position() {
+            int n = value();
+            if (this != DAMAGE_RED_AT) return (double)(n - min) / (max - min);
+            if (n <= 1000) return (n - 1) / 1998.0;
+            if (n <= 10000) return .5 + (n - 1000) / 36000.0;
+            return .75 + (n - 10000) / 360000.0;
+        }
+
+        void slide(double t) {
+            if (this != DAMAGE_RED_AT) {
+                set(min + (int)Math.round(t * (max - min)));
+            } else if (t <= .5) {
+                set((int)Math.round(t * 80) * 25);
+            } else if (t <= .75) {
+                set(1000 + (int)Math.round((t - .5) * 144) * 250);
+            } else {
+                set(10000 + (int)Math.round((t - .75) * 144) * 2500);
+            }
+        }
+
         String display() {
+            if (this == DAMAGE_RED_AT) return value() + " 点";
             if (this == FONT) {
                 return this.on() ? "Rise" : "原版";
             }

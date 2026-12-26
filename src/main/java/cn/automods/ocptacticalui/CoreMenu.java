@@ -168,7 +168,7 @@ final class CoreMenu {
                 String value = k.display();
                 g.drawString(font, value, 121 - font.width(value), dy, k.on() || !k.toggle() ? -8127535 : -5586479, false);
                 if (k.toggle()) continue;
-                int end = 8 + Math.round(112.0f * (float)(k.value() - k.min) / (float)(k.max - k.min));
+                int end = 8 + (int)Math.round(112.0 * k.position());
                 g.fill(8, sy + 13, 120, sy + 15, -13020317);
                 g.fill(8, sy + 13, end, sy + 15, -8127535);
                 g.fill(end - 1, sy + 11, end + 1, sy + 17, -1379077);
@@ -227,7 +227,9 @@ final class CoreMenu {
             return false;
         }
         double t = net.minecraft.util.Mth.clamp((double)(((mx - (double)this.left) / (double)this.scale - 8.0) / 112.0), (double)0.0, (double)1.0);
-        this.dragging.set(this.dragging.min + (int)Math.round(t * (double)(this.dragging.max - this.dragging.min)));
+        // Quantise the threshold on the same 112-unit track used to draw its thumb.
+        if (this.dragging == CoreSettings.Key.DAMAGE_RED_AT) t = Math.round(t * 112) / 112.0;
+        this.dragging.slide(t);
         return true;
     }
 
@@ -241,7 +243,12 @@ final class CoreMenu {
         if(language() && inside(x(mx),y(my))){page(-(int)Math.signum(delta));return;}
         CoreSettings.Key k = this.row(this.y(my));
         if (this.inside(this.x(mx), this.y(my)) && k != null && !k.toggle()) {
-            k.set(k.value() + (int)Math.signum(delta));
+            int step = 1;
+            if (k == CoreSettings.Key.DAMAGE_RED_AT && !net.minecraft.client.gui.screens.Screen.hasShiftDown()) {
+                int n = k.value() - (delta < 0 ? 1 : 0);
+                step = n >= 10000 ? 1000 : n >= 1000 ? 100 : n >= 100 ? 10 : 1;
+            }
+            k.set(k.value() + step * (int)Math.signum(delta));
         }
     }
 }

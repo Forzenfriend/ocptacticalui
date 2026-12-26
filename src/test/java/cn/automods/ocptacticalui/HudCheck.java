@@ -102,13 +102,39 @@ public final class HudCheck {
           || !DamageMeter.number(1e20).equals("100000000000000000000"))
             throw new AssertionError("fractional or large hit");
         System.out.println("Damage totals and latest hits verified across 999, 9999, 99999 and 1000000");
-        int prev=0xffffff;
-        for(int damage=0;damage<10000;damage++){
-            int ink=DamageBurst.totalColor(damage);
-            if(ink>>16!=255 || (ink&255)>(prev&255) || (ink&65280)>(prev&65280))throw new AssertionError("heat");
-            prev=ink;
+        var red=CoreSettings.Key.DAMAGE_RED_AT;
+        if(red.value()!=1000 || !red.display().equals("1000 点") || red.position()!=.5)
+            throw new AssertionError("default full red threshold");
+        if(DamageBurst.totalColor(500,1000)!=0xff8080 || DamageBurst.totalColor(999.9,1000)==0xff0000)
+            throw new AssertionError("half progress or premature red");
+        for(int limit:new int[]{1,25,100,500,1000,10000,100000}){
+            red.set(limit);
+            int previous=0xffffff;
+            for(int damage=0;damage<=limit+5;damage++){
+                int ink=DamageBurst.totalColor(damage,red.value());
+                if(ink>>16!=255 || ink>previous || (damage==0 && ink!=0xffffff) ||
+                   (damage>=limit)!=(ink==0xff0000))throw new AssertionError("full red at "+limit+" / "+damage);
+                previous=ink;
+            }
         }
-        if((prev&255)>37)throw new AssertionError("not red");
+        int prior=0;
+        for(int tick=0;tick<=112;tick++){
+            red.slide(tick/112.0);
+            if(red.value()<prior || Math.abs(red.position()-tick/112.0)>.01)throw new AssertionError("slider "+tick);
+            prior=red.value();
+        }
+        if(red.value()!=100000)throw new AssertionError("upper end");
+        red.slide(0);
+        if(red.value()!=1)throw new AssertionError("lower end");
+        red.slide(.5);
+        if(red.value()!=1000)throw new AssertionError("default");
+        red.set(2741);
+        String saved=HudLayout.snapshot();
+        red.set(1000);
+        HudLayout.restore(saved);
+        if(red.value()!=2741)throw new AssertionError("saved threshold");
+        red.set(red.initial);
+        System.out.println("Full red threshold, colour saturation, slider positions and persistence verified");
         System.out.println("Same-frame hit, instant last, progressive red, reset and rolling DPS verified");
         for(int interval:new int[]{4,8,10,16,20,25,40,50,80}){
             Motion m=new Motion();

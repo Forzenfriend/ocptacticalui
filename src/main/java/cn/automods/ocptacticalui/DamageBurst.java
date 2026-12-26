@@ -46,10 +46,11 @@ final class DamageBurst {
         return sum;
     }
 
-    static int totalColor(double total) {
-        // A smooth curve with a half-response at 60 damage. Time and fire rate do not change it.
-        double heat = Math.max(0, total) / (60.0 + Math.max(0, total));
-        return 0xff0000 | (int)Math.round(255 - 214 * heat) << 8 | (int)Math.round(255 - 222 * heat);
+    static int totalColor(double total, int fullRedAt) {
+        double progress = Math.max(0, Math.min(1, total / Math.max(1, fullRedAt)));
+        // Keep a non-zero green/blue component until the exact threshold, even for fractional hits.
+        int channel = (int)Math.ceil(255 * (1 - progress));
+        return 0xff0000 | channel << 8 | channel;
     }
 
     boolean shaking(double now) {

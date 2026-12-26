@@ -139,8 +139,8 @@ public final class DamageMeter {
         int white = alpha << 24 | 0xFFFFFF;
         int orange = alpha << 24 | 0xFF4B19;
         int ghost = Math.round((float)alpha * 0.11f) << 24 | 0xFFFFFF;
-        double accumulated = preview ? 1281 : BURST.shownTotal;
-        int hot = alpha << 24 | DamageBurst.totalColor(accumulated);
+        double accumulated = preview ? 500 : BURST.shownTotal;
+        int hot = alpha << 24 | DamageBurst.totalColor(accumulated, CoreSettings.Key.DAMAGE_RED_AT.value());
         boolean dps = CoreSettings.Key.DPS.on();
         long cm = preview ? 1805L : Math.round(BURST.shownDistance * 100.0);
         String top = dps ? number(preview ? 53 : BURST.dps(now))
