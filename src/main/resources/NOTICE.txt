@@ -1,5 +1,5 @@
-OCP Tactical UI 2.1.0 for Minecraft 1.20.1 Forge
-Modified 2026-12-25, AutoMods.
+OCP Tactical UI 2.2.1 for Minecraft 1.20.1 Forge
+Modified 2026-12-27, AutoMods.
 
 Derived from the supplied Battle Mode HUD 1.1.3 (Minecraft 1.21.1 NeoForge)
 mod id gwo_craftingdead_hud. Original metadata lists authors as Unknown.
@@ -27,6 +27,13 @@ for the latest hit. Longer values fit the available width automatically.
 Version 2.1.0 adds an adjustable full-red damage threshold, a live color
 preview and two new original terminal power and latch sounds.
 
+Version 2.2.0 integrates OCP HUD and OCP Survival via optional client
+resource and rule lookups, adds a configurable hydration alert and hides
+the replaced status bars during tactical mode.
+
+Version 2.2.1 draws three original vector symbols for sanity, hydration
+and hunger in badges, warning rows and the settings preview.
+
 SPDX-License-Identifier: GPL-3.0-only
 This program is distributed without any warranty. See COPYING for license
-terms. The corresponding source package is ocptacticalui-2.1.0-source.zip.
+terms. The corresponding source package is ocptacticalui-2.2.1-source.zip.

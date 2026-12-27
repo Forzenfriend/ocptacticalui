@@ -37,11 +37,11 @@ final class RiseHud {
     private static final ResourceLocation FONT = ResourceLocation.fromNamespaceAndPath((String)"gwo_craftingdead_hud", (String)"rise");
     private static final Map<String, ResourceLocation> ICONS = new HashMap<String, ResourceLocation>();
     private static final Words[] DANGER = {Words.TRAUMA, Words.SHIELD_OFF, Words.LOW, Words.TOXIN, Words.BURN,
-        Words.BLAST, Words.OXYGEN, Words.BROKEN, Words.JAM, Words.ACID, Words.RADIATION, Words.UNSTABLE, Words.HUNGRY};
+        Words.BLAST, Words.OXYGEN, Words.BROKEN, Words.JAM, Words.ACID, Words.RADIATION, Words.UNSTABLE, Words.HUNGRY, Words.THIRST};
     private static final String[] GLYPH = {"hp","item_battery","ammo","poison","burn","blast","warning",
-        "armor","warning","acid","radiation","warning","ap"};
-    private static final int[] TINT = {RED, RED, RED, -3417775, RED, GOLD, ICE, GOLD, RED, -3417775, GOLD, 0xffcda3ff, GOLD};
-    private static final int[] PRIORITY = {0,6,8,2,11,12,3,4,5,9,10,7,1};
+        "armor","warning","acid","radiation"};
+    private static final int[] TINT = {RED, RED, RED, -3417775, RED, GOLD, ICE, GOLD, RED, -3417775, GOLD, 0xffcda3ff, GOLD, ICE};
+    private static final int[] PRIORITY = {0,6,8,2,11,13,12,3,4,5,9,10,7,1};
     private static final SoundEvent PING = SoundEvent.createVariableRangeEvent((ResourceLocation)ResourceLocation.fromNamespaceAndPath((String)"gwo_craftingdead_hud", (String)"rise.warning"));
     private final List<Row> loot = new ArrayList<Row>();
     private final List<Warning> warnings = new ArrayList<Warning>();
@@ -302,7 +302,8 @@ final class RiseHud {
         boolean ammoAlert = low && CoreSettings.Key.WEAPONS.on() && CoreSettings.Key.RELOAD.on();
         boolean saneAlert=AlertRules.sanity(Client.frame().sanity,CoreSettings.Key.SAN_LIMIT.value());
         boolean foodAlert=AlertRules.food(p.getFoodData().getFoodLevel(),CoreSettings.Key.FOOD_LIMIT.value());
-        ping = critical && !flags[0] || ammoAlert && !flags[2] || saneAlert && !flags[11] || foodAlert && !flags[12];
+        boolean waterAlert=AlertRules.water(Client.frame().water,CoreSettings.Key.WATER_LIMIT.value());
+        ping = critical && !flags[0] || ammoAlert && !flags[2] || saneAlert && !flags[11] || foodAlert && !flags[12] || waterAlert && !flags[13];
         if (ping && !preview && CoreSettings.Key.HAZARDS.on() && CoreSettings.Key.RISE_PING.on() && !CoreSettings.Key.DEBUG.on() && (this.lastPing == 0L || now - this.lastPing >= 250L)) {
             Minecraft.getInstance().getSoundManager().play((SoundInstance)SimpleSoundInstance.forUI((SoundEvent)PING, (float)1.0f, (float)1.0f));
             this.lastPing = now;
@@ -320,6 +321,7 @@ final class RiseHud {
         this.warn(10, this.until[10] > now, now);
         this.warn(11,saneAlert,now);
         this.warn(12,foodAlert,now);
+        this.warn(13,waterAlert,now);
         // Never tween rows through each other when critical notifications change priority.
         warnings.sort(java.util.Comparator.comparingInt(RiseHud::rank));
         for(int i=0;i<Math.min(4,warnings.size());i++)warnings.get(i).y=i*50;
@@ -327,7 +329,8 @@ final class RiseHud {
         int w = Math.round((float)g.guiWidth() / scale);
         int h = Math.round((float)g.guiHeight() / scale);
         int sx = Mth.clamp((int)(Math.round(0.04f * (float)w + dx * 3.0f) + CoreSettings.Key.STATUS_X.offset(w)), (int)40, (int)(w - 480));
-        int sy = Mth.clamp((int)(h - 246 + Math.round(dy * 3.0f) + CoreSettings.Key.STATUS_Y.offset(h)), (int)110, (int)(h - 215));
+        int padding=Client.frame().ocp?26:0;
+        int sy = Mth.clamp(h - 246 - padding + Math.round(dy * 3.0f) + CoreSettings.Key.STATUS_Y.offset(h),110,h-215-padding);
         int wx = Mth.clamp((int)(Math.round(0.96f * (float)w + dx * 3.0f) - 380 + CoreSettings.Key.WEAPONS_X.offset(w)), (int)26, (int)(w - 426));
         int wy = Mth.clamp((int)(h - 258 + Math.round(dy * 3.0f) + CoreSettings.Key.WEAPONS_Y.offset(h)), (int)110, (int)(h - 190));
         Screen screen2 = Minecraft.getInstance().screen;
@@ -363,7 +366,7 @@ final class RiseHud {
                 RisePlane.WARNING.draw(g, x, y, dx, dy, () -> {
                     if (test) {
                         RiseHud.warning(g, 0, 0, 500L, 1500L);
-                        RiseHud.warning(g, 2, 50, 500L, 1500L);
+                        RiseHud.warning(g, Client.frame().water!=null?13:2, 50, 500L, 1500L);
                         RiseHud.warning(g, 11, 100, 500L, 1500L);
                         RiseHud.warning(g, 12, 150, 500L, 1500L);
                     } else {
@@ -409,7 +412,7 @@ final class RiseHud {
         RiseHud.text(g, (flags[1]?Words.SHIELD_OFF:Words.SHIELD_ON).get(), 75, 49, 11, 134, 0, RiseHud.fade(-1, pulse));
         RiseHud.box(g, 21, 80, 109, 36, -1610612736);
         RiseHud.image(g, "item_battery", 22, 79, 38, 38, -1);
-        RiseHud.counter(g, Integer.toString(p.getArmorValue()), 118, 98, 26, 58, -1);
+        RiseHud.counter(g, Client.frame().ocp?SurvivalHud.number(p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR)):Integer.toString(p.getArmorValue()), 118, 98, 26, 58, -1);
         RiseHud.box(g, 249, 39, 2, 56, 0x55FFFFFF);
         RiseHud.box(g, 248, 38, 4, 4, -1);
         RiseHud.box(g, 248, 93, 4, 4, -1);
@@ -421,7 +424,7 @@ final class RiseHud {
                 RiseHud.box(g, 263 + 22 * i, 102, Math.round(20.0f * eq.plates.segment(this.plate,i)), 4, eq.plates.applying() ? -17324 : -7020801);
             }
         } else {
-            RiseHud.tile(g, 264, "hp", "+" + Math.round(p.getAbsorptionAmount()), -17324);
+            RiseHud.tile(g, 264, "hp", "+" + (Client.frame().ocp?SurvivalHud.number(p.getAbsorptionAmount()):Integer.toString(Math.round(p.getAbsorptionAmount()))), -17324);
         }
         RiseHud.box(g, 355, 42, 3, 49, 0x40FFFFFF);
         boolean breath = air < 1.0f;
@@ -437,12 +440,16 @@ final class RiseHud {
         RiseHud.box(g, 21, 124, 2, 21, color);
         RiseHud.box(g, 427, 124, 2, 21, color);
         RiseHud.box(g, 25, 145, Math.round(400.0f * RiseHud.unit(p.getAbsorptionAmount() / Math.max(1.0f, p.getMaxHealth()))), 3, -17324);
-        String extra = Words.FOOD.get()+" " + p.getFoodData().getFoodLevel();
-        if (eq.plate >= 0.0f || eq.spares>0) {
-            extra = extra + "   "+Words.PLATE.get()+" " + (eq.infinitePlate?"∞":Integer.toString(eq.spares));
+        Frame current=Client.frame();
+        String spare=eq.plate>=0 || eq.spares>0 ? Words.PLATE.get()+" "+(eq.infinitePlate?"∞":Integer.toString(eq.spares)) : "";
+        if(current.ocp){
+            survival(g,current,p);
+            String absorption=eq.plate>=0 && p.getAbsorptionAmount()>0 ? "   +"+SurvivalHud.number(p.getAbsorptionAmount())+" HP" : "";
+            text(g,(spare+current.stats+absorption).strip(),25,225,15,400,-1,WHITE);
+        }else{
+            text(g,Words.FOOD.get()+" "+p.getFoodData().getFoodLevel()+"   "+spare,25,168,15,212,-1,WHITE);
+            text(g,current.stats.strip(),25,191,15,390,-1,WHITE);
         }
-        RiseHud.text(g, extra, 25, 168, 15, 212, -1, -1);
-        RiseHud.text(g, Client.frame().stats.strip(), 25, 191, 15, 390, -1, -1);
         if(!Client.frame().radio.isBlank()){
             String radio=Client.frame().radio;
             String line=NameFit.shorten(radio,96,RiseHud::measure);
@@ -452,8 +459,33 @@ final class RiseHud {
             microphone(g,Client.frame().voice,177,cy);
             RiseHud.text(g,line,205,cy,16,220,-1,-1);
         }
-        RiseHud.counter(g, Integer.toString(Mth.ceil((float)p.getHealth())), 353, 170, 36, 93, color);
-        RiseHud.text(g, "/ " + Mth.ceil((float)p.getMaxHealth()), 425, 171, 24, 65, 1, color);
+        String hpText=current.ocp?SurvivalHud.number(p.getHealth()):Integer.toString(Mth.ceil(p.getHealth()));
+        String maxText=current.ocp?SurvivalHud.number(p.getMaxHealth()):Integer.toString(Mth.ceil(p.getMaxHealth()));
+        RiseHud.counter(g,hpText,353,170,36,93,color);
+        RiseHud.text(g,"/ "+maxText,425,171,24,65,1,color);
+    }
+
+    // Keep all new data within the original left perspective plane. Missing snapshots consume no cells.
+    private void survival(GuiGraphics g,Frame f,LocalPlayer p){
+        int food=p.getFoodData().getFoodLevel();
+        int foodColor=flags[12]?RED:p.hasEffect(MobEffects.HUNGER)?GOLD:WHITE;
+        meter(g,25,166,101,Words.FOOD,Integer.toString(food),food/20f,foodColor);
+        if(f.water!=null)meter(g,138,166,104,Words.WATER,f.water.label(),f.water.fraction(),flags[13]?RED:WHITE);
+        int x=25;
+        if(f.insight!=null){
+            meter(g,x,196,101,Words.INS,f.insight.label(),f.insight.fraction(),WHITE);
+            x+=113;
+        }
+        if(f.fatigue!=null){
+            meter(g,x,196,104,Words.FATIGUE,f.fatigue.label(),f.fatigue.fraction(),WHITE);
+            x+=116;
+        }
+        if(f.mind!=null)meter(g,x,196,171,Words.SAN,f.mind.label(),f.mind.fraction(),flags[11]?RED:WHITE);
+    }
+    private static void meter(GuiGraphics g,int x,int y,int width,Words label,String value,float fill,int color){
+        text(g,label.get()+" "+value,x,y,16,width,-1,color);
+        box(g,x,y+13,width,3,0x54ffffff);
+        box(g,x,y+13,Math.round(width*unit(fill)),3,fade(color,.87f));
     }
 
     // Same projection, opacity and badge clearance as the speaker line.
@@ -613,6 +645,16 @@ final class RiseHud {
         return false;
     }
 
+    private static void warningIcon(GuiGraphics g, int id, int x, int y, int size, int color) {
+        SurvivalIcon symbol = SurvivalIcon.forWarning(DANGER[id]);
+        if (symbol == null) {
+            image(g, GLYPH[id], x, y, size, size, color);
+            return;
+        }
+        advance(g);
+        symbol.draw(g, x, y, size, CoreRenderer.theme(color));
+    }
+
     private void badges(GuiGraphics g, LocalPlayer p, boolean test, long now) {
         int x = 175;
         for (int i:PRIORITY) {
@@ -622,7 +664,7 @@ final class RiseHud {
                 if (i >= 3 && i<11) continue;
             } else if (!this.flags[i]) continue;
             RiseHud.image(g, "skill", x, -60, 35, 35, -1593835521);
-            RiseHud.image(g, GLYPH[i], x + 2, -58, 31, 31, RiseHud.fade(TINT[i], 0.8f + 0.2f * Mth.sin((float)((float)(now % 6283L) * 0.006f))));
+            warningIcon(g, i, x + 2, -58, 31, RiseHud.fade(TINT[i], 0.8f + 0.2f * Mth.sin((float)((float)(now % 6283L) * 0.006f))));
             x += 50;
         }
         Minecraft mc = Minecraft.getInstance();
@@ -647,7 +689,7 @@ final class RiseHud {
         RiseHud.box(g, 0, y, width, 38, RiseHud.fade(1879511320, alpha));
         RiseHud.box(g, 0, y, 38, 38, RiseHud.fade(color, 0.25f * alpha));
         if (alpha > 0.02f) {
-            RiseHud.image(g, GLYPH[id], 2, y + 2, 34, 34, RiseHud.fade(-1, alpha));
+            warningIcon(g, id, 2, y + 2, 34, RiseHud.fade(-1, alpha));
             RiseHud.text(g, label, 45, y + 19, 18, width - 53, -1, RiseHud.fade(color, alpha));
         }
         RiseHud.box(g, 0, y, Math.round((float)width * open), 38, RiseHud.fade(color, 0.6f * (1.0f - reveal) * out));

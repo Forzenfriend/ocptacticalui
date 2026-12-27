@@ -10,7 +10,7 @@ import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 
 enum RisePlane {
-    STATUS(true, -64, -104, 474, 212),
+    STATUS(true, -64, -104, 474, 240),
     WEAPON(false, -24, -112, 408, 156),
     WARNING(true, -12, -12, 420, 208),
     HISTORY(false, -20, -268, 416, 12);

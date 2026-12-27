@@ -17,6 +17,7 @@ enum Words {
     OXYGEN("OXYGEN CRITICAL","氧气告急"), BROKEN("ARMOR PLATE DEPLETED","防弹插板耗尽"),
     ACID("CORROSION DETECTED","腐蚀侵袭"), RADIATION("RADIATION EXPOSURE","辐射暴露"),
     UNSTABLE("LOW SANITY","理智过低"), HUNGRY("LOW FOOD","饱食度过低"),
+    WATER("H2O","水分"), FATIGUE("FATIGUE","疲劳"), THIRST("LOW WATER","水分过低"),
     LEVEL("Lv.","等级 "), FOOD("FOOD","饱食"), SAN("SAN","理智"), INS("INS","灵感"),
     STA("STA","体力"), FRONT("F","前板"), BACK("B","后板"), AP("AP","防弹插板"),
     PLATE("PLATE","备用板"), AIR("O2","氧气"),

@@ -1,6 +1,29 @@
 package cn.automods.ocptacticalui;
 public final class HudCheck {
     public static void main(String[] args){
+        if (SurvivalIcon.forWarning(Words.UNSTABLE) != SurvivalIcon.SANITY
+            || SurvivalIcon.forWarning(Words.HUNGRY) != SurvivalIcon.FOOD
+            || SurvivalIcon.forWarning(Words.THIRST) != SurvivalIcon.WATER
+            || java.util.Arrays.stream(Words.values()).filter(w -> SurvivalIcon.forWarning(w) != null).count() != 3)
+            throw new AssertionError("survival warning icon routing");
+        System.out.println("Distinct sanity, water and hunger symbols verified");
+        var sane=SurvivalHud.Reading.from(3750,12500,true);
+        if(!sane.label().equals("37.5/125") || !AlertRules.sanity(sane.fraction(),30)
+           || !SurvivalHud.Reading.from(10000,10000,true).label().equals("100/100")
+           || SurvivalHud.Reading.from(0,0,true)!=null || SurvivalHud.Reading.from(-1,20,false)!=null)
+            throw new AssertionError("OCP snapshot conversion");
+        if(!AlertRules.water(SurvivalHud.Reading.from(6,20,false),6)
+           || AlertRules.water(SurvivalHud.Reading.from(7,20,false),6)
+           || !AlertRules.water(SurvivalHud.Reading.from(12,40,false),6)
+           || AlertRules.water(SurvivalHud.Reading.from(0,20,false),0)
+           || AlertRules.water(null,6) || !AlertRules.continuous(13))
+            throw new AssertionError("water threshold");
+        if(!SurvivalHud.replaces("ocphud","status_bars") || !SurvivalHud.replaces("ocpsurvival","water_bar")
+           || !SurvivalHud.replaces("ocpsurvival","sanity_bar") || !SurvivalHud.replaces("ocpsan","sanity_bar")
+           || SurvivalHud.replaces("ocpsurvival","ocpsan_hallucination") || SurvivalHud.replaces("ocphud","other")
+           || SurvivalHud.replaces("other","status_bars"))
+            throw new AssertionError("overlay scope");
+        System.out.println("OCP 0.1.2 reading scales, warnings and overlay selection verified");
         String[] meds={"superbwarfare:medical_kit","survival_instinct:adrenaline_injector",
             "survival_instinct:blood_syringe","survival_instinct:medkit_bag","minecraft:golden_apple"};
         for(String id:meds){

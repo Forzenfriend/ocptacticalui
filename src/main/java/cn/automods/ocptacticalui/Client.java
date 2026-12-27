@@ -166,7 +166,7 @@ public final class Client {
             int clearance=40;
             if(Key.STATUS.on() || Key.HAZARDS.on()) {
                 float unit=Math.min(w/2400f,h/1350f)*Key.SCALE.value()/100f;
-                clearance=Math.max(clearance,Math.round(410*unit)-Key.STATUS_Y.offset(h));
+                clearance=Math.max(clearance,Math.round((frame.ocp?436:410)*unit)-Key.STATUS_Y.offset(h));
             }
             if(Key.BAR.on()){
                 float unit=Hotbar.scale(w,h,Key.BAR_SIZE.value());
@@ -189,8 +189,15 @@ public final class Client {
     }
     @SubscribeEvent(priority=EventPriority.HIGHEST)
     public static void filter(RenderGuiOverlayEvent.Pre e){
-        if(!active() && !editing())return;
         var id=e.getOverlay().id();String path=id.getPath();
+        // Also suppress the OCP survival strips behind screens and on the first frame of a switch.
+        if(SurvivalHud.replaces(id.getNamespace(),path)){
+            if(editing() || (!failed && Key.ENABLED.on() && (motion.target || motion.amount>.035f)
+                    && MC.player!=null && MC.player.isAlive() && !MC.player.isSpectator()
+                    && MC.getCameraEntity()==MC.player))e.setCanceled(true);
+            return;
+        }
+        if(!active() && !editing())return;
         if(inspecting()){e.setCanceled(true);return;}
         boolean hide=switch(id.getNamespace()){
             case "minecraft" -> VANILLA.contains(path);

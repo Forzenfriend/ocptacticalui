@@ -8,7 +8,10 @@ final class AlertRules {
     static boolean food(int level,int limit){
         return limit>0 && level>=0 && level<=limit;
     }
-    static boolean continuous(int id){return id==0 || id==2 || id==11 || id==12;}
+    static boolean water(SurvivalHud.Reading reading,int limit){
+        return reading!=null && limit>0 && (long)reading.current()*20<=(long)reading.maximum()*limit;
+    }
+    static boolean continuous(int id){return id==0 || id==2 || id==11 || id==12 || id==13;}
     static int bullets(Words mode){
         if(mode==Words.AUTO)return 5;
         if(mode==Words.BURST)return 3;

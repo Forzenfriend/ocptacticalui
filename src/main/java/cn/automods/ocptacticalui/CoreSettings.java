@@ -53,6 +53,7 @@ final class CoreSettings {
         HISTORY_Y(Group.HISTORY, "垂直"),
         HAZARDS(Group.HAZARDS, "警告与状态图标", true),
         SAN_LIMIT(Group.HAZARDS, "理智下限", 0, 100, 30),
+        WATER_LIMIT(Group.HAZARDS, "水分下限", 0, 20, 6),
         FOOD_LIMIT(Group.HAZARDS, "饱食下限", 0, 20, 6),
         CHINESE(Group.LANGUAGE, "中文提示", true),
         DEBUG(Group.HAZARDS, "测试警告", false),
@@ -146,9 +147,9 @@ final class CoreSettings {
             if (this == FONT) {
                 return this.on() ? "Rise" : "原版";
             }
-            if(this==FOOD_LIMIT || this==SAN_LIMIT){
+            if(this==WATER_LIMIT || this==FOOD_LIMIT || this==SAN_LIMIT){
                 if(value()==0)return "关";
-                return this==FOOD_LIMIT?value()+" / 20":value()+"%";
+                return this==SAN_LIMIT?value()+"%":value()+" / 20";
             }
             if (this == DAMAGE_TIME) {
                 return (float)this.value() / 10.0f + " 秒";

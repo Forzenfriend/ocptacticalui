@@ -60,7 +60,8 @@ final class Links {
                 f.plate=plate(cap,"Front"); f.back=plate(cap,"Back");
             }
         }catch(Exception|LinkageError ex){warn("fracturepoint",ex);}
-        try{
+        SurvivalHud.sample(f);
+        if(f.mind==null)try{
             var sanity=capability(player,"croissantnova.sanitydim.capability.SanityProvider");
             if(sanity!=null)f.sanity=1-Motion.clamp(((Number)call(sanity,"getSanity")).floatValue());
         }catch(Exception|LinkageError ex){warn("sanity",ex);}
@@ -71,7 +72,7 @@ final class Links {
                 f.breath=Motion.clamp(1-used*.01f);
             }
         }catch(Exception|LinkageError ex){warn("superbwarfare",ex);}
-        try{
+        if(f.insight==null)try{
             var hud=type("com.example.inspiration.client.InspirationHud");
             if(hud!=null && Boolean.TRUE.equals(read(hud,"receivedData")))f.inspiration=(int)read(hud,"current");
         }catch(Exception|LinkageError ex){warn("inspiration",ex);}
